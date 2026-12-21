@@ -345,7 +345,8 @@ GitHub Actions (`.github/workflows/`):
 | `ci.yml` › image | every push and PR | builds the Docker image and smoke-tests it; from `main` it is pushed to `ghcr.io/<owner>/voiceagent` |
 | `evals.yml` | on demand, or a PR labelled `run-evals` | the agent eval suite against `data/evals/thresholds.json` (paid LLM calls) |
 
-Dependabot keeps Python packages, actions and the base image current.
+Versions stay pinned in `uv.lock` and are updated by hand; pip-audit flags known
+vulnerabilities in them on every push.
 
 Integration tests and evals need two repository secrets: `GOOGLE_API_KEY` and
 `OPENROUTER_API_KEY`. Forks get no secrets, so those jobs run only for this repository.

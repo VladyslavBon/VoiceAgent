@@ -85,7 +85,7 @@ Each threat is tagged with its STRIDE category and, for LLM-specific ones, with 
 | Threat | Control | Residual risk |
 |---|---|---|
 | **A key committed to git.** | `.env` is ignored; CI runs gitleaks over the full history on every push. GitHub secret scanning can be enabled on the repository as a second layer. | — |
-| **A vulnerable dependency.** *LLM03* | `uv.lock` pins every version; CI runs pip-audit on it; Dependabot proposes updates weekly. | Known-vulnerability databases lag behind real compromises. |
+| **A vulnerable dependency.** *LLM03* | `uv.lock` pins every version and updates are manual; CI runs pip-audit on it on every push. | Known-vulnerability databases lag behind real compromises. |
 | **A malicious CDN script.** | The LiveKit client is pinned to an exact version. | No SRI (see above). |
 | **CI secrets exfiltrated by a fork's pull request.** | Jobs that need secrets run only for this repository; forks get none. Workflow permissions default to `contents: read`. | — |
 | **AGPL code in the published image.** (licensing, not security) | `pymupdf4llm` stays a dev dependency; the image does not contain it. | — |
