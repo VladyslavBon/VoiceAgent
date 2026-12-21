@@ -5,10 +5,12 @@ filterable by the LLM chain and turn-taking profile each call recorded."""
 
 from typing import Any
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import text
 
-router = APIRouter(prefix="/stats", tags=["stats"])
+from voiceagent.api.security import require_admin
+
+router = APIRouter(prefix="/stats", tags=["stats"], dependencies=[Depends(require_admin)])
 
 STAGES = (
     "e2e_latency",
