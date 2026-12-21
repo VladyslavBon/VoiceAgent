@@ -190,7 +190,7 @@ class Receptionist(Agent):
         idx = _pending_user_turn(chat_ctx)
         if idx is not None:
             user_msg = chat_ctx.items[idx]
-            assert isinstance(user_msg, ChatMessage)
+            assert isinstance(user_msg, ChatMessage)  # noqa: S101  type narrowing only
             passages = await self._prefetch(user_msg.text_content or "")
             if passages:
                 # Inserted BEFORE the caller's message: as the last item, an assistant
@@ -315,7 +315,8 @@ class Receptionist(Agent):
         # LiveKit tasks: each one takes over the conversation until it has a confirmed
         # value, then returns here. Skipped if we already know the value.
         await collect_contact(context, last_name=True)
-        assert st.customer_name and st.customer_phone
+        if not (st.customer_name and st.customer_phone):  # not an assert: -O strips those
+            raise ToolError("The caller's name and phone are still missing. Ask for them.")
 
         async with st.db() as db:
             try:
