@@ -9,10 +9,13 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from voiceagent.core import crypto
 from voiceagent.core.config import Settings
 
 
 def create_engine(settings: Settings) -> AsyncEngine:
+    # Every process that talks to the database (API, worker, scripts) gets here first.
+    crypto.configure(settings.data_encryption_key)
     return create_async_engine(
         str(settings.database_url),
         echo=settings.db_echo,

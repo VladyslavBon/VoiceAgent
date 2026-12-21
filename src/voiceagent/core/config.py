@@ -103,6 +103,16 @@ class Settings(BaseSettings):
     # Conversation text in spans. Fine for test calls; turn off for real callers' data.
     tracing_allow_pii: bool = True
     agent_name: str = "voice-agent"  # explicit dispatch name
+
+    # Security. The admin token guards every API endpoint except health, the call page
+    # and POST /web-calls; unset, those endpoints refuse (503) instead of running open.
+    admin_token: SecretStr | None = None
+    # Fernet keys for phone numbers at rest, comma-separated: the first encrypts, all
+    # decrypt (rotation). Generate: python -c "from cryptography.fernet import Fernet;
+    # print(Fernet.generate_key().decode())"
+    data_encryption_key: SecretStr | None = None
+    # Public POST /web-calls: calls per client IP per hour (each one spends LLM money).
+    web_calls_per_ip_per_hour: int = 20
     demo_tenant_slug: str = "demo-salon"
 
     @staticmethod

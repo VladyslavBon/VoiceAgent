@@ -164,3 +164,21 @@ async def test_daily_budget_counts_only_today_and_tenant() -> None:
             await s.rollback()
     finally:
         await engine.dispose()
+
+
+async def test_rate_limit_counts_per_key_and_window() -> None:
+    from voiceagent.domain.concurrency import within_rate_limit
+
+    redis = create_redis(get_settings())
+    key = f"test:{uuid.uuid4().hex}"
+    try:
+        assert [await within_rate_limit(redis, key, 2, 60) for _ in range(3)] == [
+            True,
+            True,
+            False,
+        ]
+        assert 0 < await redis.ttl(f"ratelimit:{key}") <= 60  # the window expires
+        assert await within_rate_limit(redis, f"{key}-other", 2, 60)  # keys are separate
+    finally:
+        await redis.delete(f"ratelimit:{key}", f"ratelimit:{key}-other")
+        await redis.aclose()

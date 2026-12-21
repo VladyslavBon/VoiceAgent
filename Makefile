@@ -12,6 +12,7 @@ help:  ## Show this list
 setup: up  ## One-time setup: services, dependencies, migrations, demo data, model files
 	uv sync
 	uv run python -c "import pathlib, shutil; p = pathlib.Path('.env'); p.exists() or shutil.copy('.env.example', p)"
+	uv run python scripts/gen_secrets.py
 	uv run alembic upgrade head
 	uv run python scripts/seed_demo.py
 	$(MAKE) models
