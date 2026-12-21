@@ -1,0 +1,262 @@
+{
+ "rows": [
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "vector",
+   "hit@1": 0.884,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.942,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 256,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.791,
+   "hit@3": 0.93,
+   "hit@5": 1.0,
+   "mrr": 0.877,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 270,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.88,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q15",
+    "q22"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|sentence-transformers/all-minilm-l6-v2",
+   "mode": "vector",
+   "hit@1": 0.767,
+   "hit@3": 0.953,
+   "hit@5": 0.953,
+   "mrr": 0.856,
+   "auc": 0.775,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 226,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.92,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q08",
+    "q10"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma|rerank:cohere/rerank-4-fast",
+   "mode": "vector",
+   "hit@1": 0.953,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.973,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 279,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma|rerank:cohere/rerank-4-fast",
+   "mode": "hybrid",
+   "hit@1": 0.953,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.973,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 281,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|sentence-transformers/all-minilm-l6-v2|rerank:cohere/rerank-4-fast",
+   "mode": "vector",
+   "hit@1": 0.93,
+   "hit@3": 0.977,
+   "hit@5": 0.977,
+   "mrr": 0.95,
+   "auc": 0.775,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 268,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.96,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q10"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma|rerank:mongodb/rerank-2.5-lite",
+   "mode": "vector",
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 1.0,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 259,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma|rerank:mongodb/rerank-2.5-lite",
+   "mode": "hybrid",
+   "hit@1": 1.0,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 1.0,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 270,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|sentence-transformers/all-minilm-l6-v2|rerank:mongodb/rerank-2.5-lite",
+   "mode": "vector",
+   "hit@1": 0.977,
+   "hit@3": 0.977,
+   "hit@5": 0.977,
+   "mrr": 0.977,
+   "auc": 0.775,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 258,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.96,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q10"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma|rerank:qwen/qwen3-reranker-0.6b",
+   "mode": "vector",
+   "hit@1": 0.907,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.95,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 264,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma|rerank:qwen/qwen3-reranker-0.6b",
+   "mode": "hybrid",
+   "hit@1": 0.907,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.95,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 270,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|sentence-transformers/all-minilm-l6-v2|rerank:qwen/qwen3-reranker-0.6b",
+   "mode": "vector",
+   "hit@1": 0.884,
+   "hit@3": 0.977,
+   "hit@5": 0.977,
+   "mrr": 0.926,
+   "auc": 0.775,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 259,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.96,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q10"
+   ]
+  }
+ ],
+ "rerank_ms_p50": {
+  "cohere/rerank-4-fast": 345,
+  "mongodb/rerank-2.5-lite": 279,
+  "qwen/qwen3-reranker-0.6b": 346
+ }
+}

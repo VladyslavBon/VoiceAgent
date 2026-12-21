@@ -1,0 +1,226 @@
+{
+ "rows": [
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "vector",
+   "hit@1": 0.884,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.942,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 256,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "fts",
+   "hit@1": 0.628,
+   "hit@3": 0.791,
+   "hit@5": 0.837,
+   "mrr": 0.731,
+   "auc": null,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 286,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 0.92,
+    "paraphrase": 0.67,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q04",
+    "q15",
+    "q21",
+    "q22",
+    "q36",
+    "q37",
+    "q38",
+    "q39"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.791,
+   "hit@3": 0.93,
+   "hit@5": 0.977,
+   "mrr": 0.876,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 273,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.88,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q15",
+    "q22"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|fixed256|ollama/embeddinggemma",
+   "mode": "vector",
+   "hit@1": 0.814,
+   "hit@3": 0.977,
+   "hit@5": 1.0,
+   "mrr": 0.897,
+   "auc": 0.64,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 678,
+   "chunks": 11,
+   "tokens/chunk": 222,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.96,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q41"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|fixed256|ollama/embeddinggemma",
+   "mode": "fts",
+   "hit@1": 0.698,
+   "hit@3": 0.93,
+   "hit@5": 0.953,
+   "mrr": 0.803,
+   "auc": null,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 694,
+   "chunks": 11,
+   "tokens/chunk": 222,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.88,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q04",
+    "q36"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|fixed256|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.837,
+   "hit@3": 0.953,
+   "hit@5": 1.0,
+   "mrr": 0.906,
+   "auc": 0.64,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 717,
+   "chunks": 11,
+   "tokens/chunk": 222,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.92,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q36"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|fixed64|ollama/embeddinggemma",
+   "mode": "vector",
+   "hit@1": 0.767,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.876,
+   "auc": 0.868,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 191,
+   "chunks": 45,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|fixed64|ollama/embeddinggemma",
+   "mode": "fts",
+   "hit@1": 0.419,
+   "hit@3": 0.721,
+   "hit@5": 0.744,
+   "mrr": 0.584,
+   "auc": null,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 185,
+   "chunks": 45,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 0.92,
+    "paraphrase": 0.58,
+    "trap": 1.0,
+    "table": 0.75
+   },
+   "misses": [
+    "q02",
+    "q11",
+    "q15",
+    "q18",
+    "q21",
+    "q22",
+    "q28",
+    "q29",
+    "q31",
+    "q36",
+    "q37",
+    "q38"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|fixed64|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.605,
+   "hit@3": 0.884,
+   "hit@5": 0.977,
+   "mrr": 0.762,
+   "auc": 0.868,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 191,
+   "chunks": 45,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.79,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q11",
+    "q18",
+    "q22",
+    "q29"
+   ]
+  }
+ ]
+}

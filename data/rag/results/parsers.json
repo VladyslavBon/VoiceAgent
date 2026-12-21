@@ -1,0 +1,51 @@
+{
+ "rows": [
+  {
+   "config": "pypdf+bs4|heading|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.814,
+   "hit@3": 0.953,
+   "hit@5": 1.0,
+   "mrr": 0.885,
+   "auc": 0.903,
+   "poison@3": 0.33,
+   "ctx_tokens@3": 556,
+   "chunks": 22,
+   "tokens/chunk": 106,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.92,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q22"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.791,
+   "hit@3": 0.93,
+   "hit@5": 1.0,
+   "mrr": 0.873,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 275,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.88,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q22",
+    "q37"
+   ]
+  }
+ ]
+}

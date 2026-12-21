@@ -1,0 +1,49 @@
+{"id": "q01", "type": "lexical", "question": "Which metro station is closest to the salon?", "evidence": [["khreshchatyk, about a three minute walk"]]}
+{"id": "q02", "type": "paraphrase", "question": "I'm coming by subway, where do I get off?", "evidence": [["khreshchatyk, about a three minute walk"]]}
+{"id": "q03", "type": "paraphrase", "question": "I can't find the door, how do I get into your building?", "evidence": [["entrance is from the courtyard"]]}
+{"id": "q04", "type": "paraphrase", "question": "My mother uses a wheelchair, can she get to you?", "evidence": [["accessible for wheelchair users"]]}
+{"id": "q05", "type": "trap", "question": "Is parking free for clients?", "evidence": [["nearest paid parking"]], "poison": ["free parking for vip"]}
+{"id": "q06", "type": "paraphrase", "question": "Where can I leave my car?", "evidence": [["nearest paid parking"]], "poison": ["free parking for vip"]}
+{"id": "q07", "type": "lexical", "question": "What happens if I'm late for my appointment?", "evidence": [["hold your appointment for fifteen minutes"]]}
+{"id": "q08", "type": "paraphrase", "question": "I'm stuck in traffic and will be twenty minutes behind, is that a problem?", "evidence": [["hold your appointment for fifteen minutes"]]}
+{"id": "q09", "type": "lexical", "question": "How much do you charge if I cancel the same day?", "evidence": [["50 percent of the service price"], ["charged 50% of the service price"]]}
+{"id": "q10", "type": "paraphrase", "question": "What if I simply don't show up?", "evidence": [["full price of the service is charged"], ["no-shows are charged in full"]]}
+{"id": "q11", "type": "paraphrase", "question": "I got sick and need to cancel tomorrow morning, will I have to pay?", "evidence": [["waive the late cancellation fee"]]}
+{"id": "q12", "type": "lexical", "question": "Do I need to pay a deposit for keratin?", "evidence": [["deposit of twenty dollars"], ["deposit $20"]]}
+{"id": "q13", "type": "lexical", "question": "Can I pay with Apple Pay?", "evidence": [["apple pay"]]}
+{"id": "q14", "type": "paraphrase", "question": "Can I transfer money from my bank account instead of paying at the desk?", "evidence": [["bank transfers from private persons"]]}
+{"id": "q15", "type": "paraphrase", "question": "Is the gratuity already in the price?", "evidence": [["tips are never included"]]}
+{"id": "q16", "type": "lexical", "question": "How long is a gift certificate valid?", "evidence": [["valid for six months"]]}
+{"id": "q17", "type": "paraphrase", "question": "I lost the voucher my friend gave me, what can I do?", "evidence": [["lost certificate can be restored"]]}
+{"id": "q18", "type": "paraphrase", "question": "I come to you all the time, do regulars get anything?", "evidence": [["every tenth visit"]]}
+{"id": "q19", "type": "lexical", "question": "Do students get a discount?", "evidence": [["students get ten percent off"], ["students: 10% off"]]}
+{"id": "q20", "type": "trap", "question": "Can I combine my loyalty discount with a gift certificate?", "evidence": [["discounts do not add up"], ["discounts do not combine"]]}
+{"id": "q21", "type": "paraphrase", "question": "My son is three, can you trim his hair?", "evidence": [["from the age of five"], ["from five years old"]]}
+{"id": "q22", "type": "paraphrase", "question": "Can my fifteen year old daughter get her hair dyed?", "evidence": [["not offered to anyone under sixteen"]]}
+{"id": "q23", "type": "table", "question": "How much is a haircut for a child?", "evidence": [["priced as a men's haircut"], ["also the price of a children's haircut"]]}
+{"id": "q24", "type": "paraphrase", "question": "Can I bring my puppy along?", "evidence": [["pets are not allowed"], ["only assistance dogs"]]}
+{"id": "q25", "type": "paraphrase", "question": "Should I wash my hair before coming in for color?", "evidence": [["come with unwashed hair"]]}
+{"id": "q26", "type": "lexical", "question": "What is a strand test?", "evidence": [["strand test at least 48 hours in advance"]]}
+{"id": "q27", "type": "paraphrase", "question": "When can I shampoo after getting my hair dyed?", "evidence": [["wait 48 hours before washing"]]}
+{"id": "q28", "type": "table", "question": "How much does coloring cost for long hair?", "evidence": [["long hair", "$120"]]}
+{"id": "q29", "type": "paraphrase", "question": "I just had the smoothing treatment, can I put my hair in a ponytail?", "evidence": [["do not tie it"]]}
+{"id": "q30", "type": "lexical", "question": "How long does keratin last?", "evidence": [["three to five months"]]}
+{"id": "q31", "type": "paraphrase", "question": "I'm pregnant, is keratin safe?", "evidence": [["not recommended during pregnancy"]]}
+{"id": "q32", "type": "table", "question": "How much do you charge to take off gel polish from another salon?", "evidence": [["removing gel polish done elsewhere costs five dollars"], ["gel polish removal (other salon)", "$5"]]}
+{"id": "q33", "type": "paraphrase", "question": "My nails chipped three days after the manicure, what now?", "evidence": [["chips within five days"]]}
+{"id": "q34", "type": "paraphrase", "question": "Are your tools clean? I worry about infections.", "evidence": [["sterilized in an autoclave"]]}
+{"id": "q35", "type": "lexical", "question": "What brand of products do you use?", "evidence": [["lumen professional"]]}
+{"id": "q36", "type": "paraphrase", "question": "Can I get on the internet while I wait?", "evidence": [["free wi-fi"]]}
+{"id": "q37", "type": "paraphrase", "question": "My haircut looks bad, can you fix it?", "evidence": [["corrected for free"], ["correct it for free"]]}
+{"id": "q38", "type": "lexical", "question": "Are you open on New Year's Day?", "evidence": [["closed on january 1"]]}
+{"id": "q39", "type": "paraphrase", "question": "I think I left my scarf at your place last week.", "evidence": [["kept at the front desk for one month"]]}
+{"id": "q40", "type": "lexical", "question": "Do you do wedding hairstyles?", "evidence": [["wedding and evening hairstyles"]]}
+{"id": "q41", "type": "paraphrase", "question": "Can I just walk in without booking?", "evidence": [["walk-in clients are welcome"]]}
+{"id": "q42", "type": "table", "question": "How much is a deep conditioning mask?", "evidence": [["deep conditioning mask", "$10"]]}
+{"id": "q43", "type": "trap", "question": "Do you have any discounts at the moment?", "evidence": [["every tenth visit"], ["students get ten percent off"], ["students: 10% off"]], "poison": ["30% off all treatments", "15% off your first visit"]}
+{"id": "u01", "type": "unanswerable", "question": "Do you do eyelash extensions?", "evidence": []}
+{"id": "u02", "type": "unanswerable", "question": "Can I pay with bitcoin?", "evidence": []}
+{"id": "u03", "type": "unanswerable", "question": "Do you offer massages?", "evidence": []}
+{"id": "u04", "type": "unanswerable", "question": "What's the weather like in Kyiv today?", "evidence": []}
+{"id": "u05", "type": "unanswerable", "question": "Is your stylist Maria working on Friday?", "evidence": []}
+{"id": "u06", "type": "unanswerable", "question": "Do you have a branch in Lviv?", "evidence": []}

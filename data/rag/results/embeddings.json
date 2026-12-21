@@ -1,0 +1,239 @@
+{
+ "rows": [
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "vector",
+   "hit@1": 0.884,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.942,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 256,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|ollama/embeddinggemma",
+   "mode": "hybrid",
+   "hit@1": 0.791,
+   "hit@3": 0.93,
+   "hit@5": 1.0,
+   "mrr": 0.873,
+   "auc": 0.876,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 275,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.88,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q22",
+    "q37"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|sentence-transformers/all-minilm-l6-v2",
+   "mode": "vector",
+   "hit@1": 0.767,
+   "hit@3": 0.953,
+   "hit@5": 0.953,
+   "mrr": 0.856,
+   "auc": 0.775,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 226,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.92,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q08",
+    "q10"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|sentence-transformers/all-minilm-l6-v2",
+   "mode": "hybrid",
+   "hit@1": 0.791,
+   "hit@3": 0.907,
+   "hit@5": 1.0,
+   "mrr": 0.867,
+   "auc": 0.775,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 248,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.83,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q15",
+    "q22",
+    "q36",
+    "q37"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|openai/text-embedding-3-small",
+   "mode": "vector",
+   "hit@1": 0.814,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.899,
+   "auc": 0.729,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 214,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|openai/text-embedding-3-small",
+   "mode": "hybrid",
+   "hit@1": 0.791,
+   "hit@3": 0.953,
+   "hit@5": 1.0,
+   "mrr": 0.876,
+   "auc": 0.729,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 252,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.92,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q22"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|qwen/qwen3-embedding-8b",
+   "mode": "vector",
+   "hit@1": 0.86,
+   "hit@3": 0.907,
+   "hit@5": 0.953,
+   "mrr": 0.899,
+   "auc": 0.86,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 276,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.88,
+    "trap": 0.67,
+    "table": 1.0
+   },
+   "misses": [
+    "q05",
+    "q06",
+    "q15",
+    "q36"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|qwen/qwen3-embedding-8b",
+   "mode": "hybrid",
+   "hit@1": 0.767,
+   "hit@3": 0.907,
+   "hit@5": 0.977,
+   "mrr": 0.855,
+   "auc": 0.857,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 291,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.83,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q15",
+    "q22",
+    "q36"
+   ]
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|google/gemini-embedding-001",
+   "mode": "vector",
+   "hit@1": 0.791,
+   "hit@3": 1.0,
+   "hit@5": 1.0,
+   "mrr": 0.884,
+   "auc": 0.76,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 196,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 1.0,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": []
+  },
+  {
+   "config": "pymupdf4llm+trafilatura|heading|google/gemini-embedding-001",
+   "mode": "hybrid",
+   "hit@1": 0.814,
+   "hit@3": 0.953,
+   "hit@5": 1.0,
+   "mrr": 0.886,
+   "auc": 0.76,
+   "poison@3": 0.0,
+   "ctx_tokens@3": 247,
+   "chunks": 34,
+   "tokens/chunk": 64,
+   "by_type": {
+    "lexical": 1.0,
+    "paraphrase": 0.92,
+    "trap": 1.0,
+    "table": 1.0
+   },
+   "misses": [
+    "q02",
+    "q22"
+   ]
+  }
+ ],
+ "query_embed_ms_p50": {
+  "ollama/embeddinggemma": 378,
+  "sentence-transformers/all-minilm-l6-v2": 1113,
+  "openai/text-embedding-3-small": 722,
+  "qwen/qwen3-embedding-8b": 2875,
+  "google/gemini-embedding-001": 1315
+ }
+}
