@@ -233,6 +233,10 @@ variable at a time, with the same judge:
 Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), Docker. API keys:
 OpenRouter, Google AI Studio (Gemini) and Deepgram. Groq and Langfuse are optional.
 
+With `make` installed, the whole setup is `make setup`, then `make api` and `make worker`
+in two terminals; `make help` lists every command. The steps below are the same thing
+spelled out.
+
 ```powershell
 copy .env.example .env      # then fill in the keys
 docker compose up -d --wait # Postgres (pgvector), Redis, LiveKit (dev mode)
