@@ -350,3 +350,7 @@ embedding, HNSW and GIN indexes), `Appointment` (exclusion constraint),
 - Security: authentication for the API and admin, encryption of sensitive fields, and
   a written threat model across all layers.
 - Telephony (SIP) instead of browser-only calls.
+
+## License
+
+[MIT](LICENSE)

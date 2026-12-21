@@ -3,6 +3,8 @@ name = "voiceagent"
 version = "0.1.0"
 description = "Voice AI agent playground: FastAPI control plane + LiveKit Agents worker"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
