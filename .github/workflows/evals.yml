@@ -1,0 +1,42 @@
+name: Evals
+
+# The agent eval suite makes paid LLM calls (~$0.05 a run), so it runs on demand:
+# from the Actions tab, or on a pull request labelled "run-evals".
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Eval regression gate
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (contains(github.event.pull_request.labels.*.name, 'run-evals') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start Postgres and Redis
+        run: docker compose up -d --wait postgres redis
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run alembic upgrade head
+      - name: Thresholds (data/evals/thresholds.json)
+        run: |
+          { echo '```json'; cat data/evals/thresholds.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - run: uv run pytest -m eval -o addopts="" -q

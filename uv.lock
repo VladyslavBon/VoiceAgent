@@ -363,85 +363,6 @@ wheels = [
 ]
 
 [[package]]
-name = "voiceagent"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "asyncpg" },
-    { name = "fastapi" },
-    { name = "livekit-agents" },
-    { name = "livekit-api" },
-    { name = "livekit-plugins-deepgram" },
-    { name = "livekit-plugins-google" },
-    { name = "livekit-plugins-groq" },
-    { name = "livekit-plugins-openai" },
-    { name = "livekit-plugins-silero" },
-    { name = "livekit-plugins-turn-detector" },
-    { name = "pgvector" },
-    { name = "piper-tts" },
-    { name = "pydantic-settings" },
-    { name = "redis" },
-    { name = "sqlalchemy", extra = ["asyncio"] },
-    { name = "structlog" },
-    { name = "tzdata" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "beautifulsoup4" },
-    { name = "fpdf2" },
-    { name = "httpx" },
-    { name = "mypy" },
-    { name = "pre-commit" },
-    { name = "pymupdf4llm" },
-    { name = "pypdf" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
-    { name = "trafilatura" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.20.1" },
-    { name = "asyncpg", specifier = ">=0.32.0" },
-    { name = "fastapi", specifier = ">=0.168.1" },
-    { name = "livekit-agents", specifier = ">=1.9.4" },
-    { name = "livekit-api", specifier = ">=2.0.1" },
-    { name = "livekit-plugins-deepgram", specifier = ">=1.9.4" },
-    { name = "livekit-plugins-google", specifier = ">=1.9.4" },
-    { name = "livekit-plugins-groq", specifier = ">=1.9.4" },
-    { name = "livekit-plugins-openai", specifier = ">=1.9.4" },
-    { name = "livekit-plugins-silero", specifier = ">=1.9.4" },
-    { name = "livekit-plugins-turn-detector", specifier = ">=1.9.4" },
-    { name = "pgvector", specifier = ">=0.5.1" },
-    { name = "piper-tts", specifier = ">=1.9.2" },
-    { name = "pydantic-settings", specifier = ">=2.16.4" },
-    { name = "redis", specifier = ">=8.2.1" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
-    { name = "structlog", specifier = ">=26.1.0" },
-    { name = "tzdata", specifier = ">=2026.6" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "beautifulsoup4", specifier = ">=4.15.0" },
-    { name = "fpdf2", specifier = ">=2.9.0" },
-    { name = "httpx", specifier = ">=0.29.0" },
-    { name = "mypy", specifier = ">=2.5.0" },
-    { name = "pre-commit", specifier = ">=4.7.0" },
-    { name = "pymupdf4llm", specifier = ">=2.3" },
-    { name = "pypdf", specifier = ">=7.4.2" },
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "pytest-asyncio", specifier = ">=1.5.0" },
-    { name = "ruff", specifier = ">=0.17.7" },
-    { name = "trafilatura", specifier = ">=2.4.0" },
-]
-
-[[package]]
 name = "av"
 version = "19.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -4173,6 +4094,85 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/e5/d8/4b6a9b18aba5411b42b6064cba5e8fd1c9be8ee8e16b46bb7d18ad2df621/virtualenv-21.18.1.tar.gz", hash = "sha256:a7bd065c3ac0c1d22f541065acfe4eb9ca047adac454d2585e8db0a77d4ce116", size = 3069047, upload-time = "2026-12-15T00:14:00.456Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/bb/6b/8cbe09069637bb76cf5ef86bef7c273fdd95a7f10b9584b365e34494eb47/virtualenv-21.18.1-py3-none-any.whl", hash = "sha256:db604e21fd6dcdac97f0da4eb01b884f06d3845734cfbda90dbe2d59ad410cf7", size = 3014262, upload-time = "2026-12-15T00:13:58.834Z" },
+]
+
+[[package]]
+name = "voiceagent"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "asyncpg" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "livekit-agents" },
+    { name = "livekit-api" },
+    { name = "livekit-plugins-deepgram" },
+    { name = "livekit-plugins-google" },
+    { name = "livekit-plugins-groq" },
+    { name = "livekit-plugins-openai" },
+    { name = "livekit-plugins-silero" },
+    { name = "livekit-plugins-turn-detector" },
+    { name = "pgvector" },
+    { name = "piper-tts" },
+    { name = "pydantic-settings" },
+    { name = "redis" },
+    { name = "sqlalchemy", extra = ["asyncio"] },
+    { name = "structlog" },
+    { name = "tzdata" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "beautifulsoup4" },
+    { name = "fpdf2" },
+    { name = "mypy" },
+    { name = "pre-commit" },
+    { name = "pymupdf4llm" },
+    { name = "pypdf" },
+    { name = "pytest" },
+    { name = "pytest-asyncio" },
+    { name = "ruff" },
+    { name = "trafilatura" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.20.1" },
+    { name = "asyncpg", specifier = ">=0.32.0" },
+    { name = "fastapi", specifier = ">=0.168.1" },
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "livekit-agents", specifier = ">=1.9.4" },
+    { name = "livekit-api", specifier = ">=2.0.1" },
+    { name = "livekit-plugins-deepgram", specifier = ">=1.9.4" },
+    { name = "livekit-plugins-google", specifier = ">=1.9.4" },
+    { name = "livekit-plugins-groq", specifier = ">=1.9.4" },
+    { name = "livekit-plugins-openai", specifier = ">=1.9.4" },
+    { name = "livekit-plugins-silero", specifier = ">=1.9.4" },
+    { name = "livekit-plugins-turn-detector", specifier = ">=1.9.4" },
+    { name = "pgvector", specifier = ">=0.5.1" },
+    { name = "piper-tts", specifier = ">=1.9.2" },
+    { name = "pydantic-settings", specifier = ">=2.16.4" },
+    { name = "redis", specifier = ">=8.2.1" },
+    { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
+    { name = "structlog", specifier = ">=26.1.0" },
+    { name = "tzdata", specifier = ">=2026.6" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "beautifulsoup4", specifier = ">=4.15.0" },
+    { name = "fpdf2", specifier = ">=2.9.0" },
+    { name = "mypy", specifier = ">=2.5.0" },
+    { name = "pre-commit", specifier = ">=4.7.0" },
+    { name = "pymupdf4llm", specifier = ">=2.3" },
+    { name = "pypdf", specifier = ">=7.4.2" },
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "pytest-asyncio", specifier = ">=1.5.0" },
+    { name = "ruff", specifier = ">=0.17.7" },
+    { name = "trafilatura", specifier = ">=2.4.0" },
 ]
 
 [[package]]
