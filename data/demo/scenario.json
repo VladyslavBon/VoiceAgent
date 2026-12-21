@@ -1,0 +1,25 @@
+{
+  "business": {
+    "name": "Aurora Beauty Salon",
+    "address": "12 Khreshchatyk Street, Kyiv, second floor",
+    "phone": "+380 44 123 4567",
+    "timezone": "Europe/Kyiv",
+    "currency": "USD",
+    "hours": {
+      "monday": {"open": "10:00", "close": "19:00"},
+      "tuesday": {"open": "10:00", "close": "19:00"},
+      "wednesday": {"open": "10:00", "close": "19:00"},
+      "thursday": {"open": "10:00", "close": "20:00"},
+      "friday": {"open": "10:00", "close": "20:00"},
+      "saturday": {"open": "11:00", "close": "17:00"}
+    }
+  },
+  "services": [
+    {"key": "womens_haircut", "name": "Women's haircut", "duration_min": 60, "price": 35},
+    {"key": "mens_haircut", "name": "Men's haircut", "duration_min": 30, "price": 20},
+    {"key": "coloring", "name": "Hair coloring", "duration_min": 120, "price": 80, "notes": "from 80, final price depends on hair length"},
+    {"key": "manicure", "name": "Manicure", "duration_min": 45, "price": 25},
+    {"key": "keratin", "name": "Keratin treatment", "duration_min": 150, "price": null, "notes": "price set after a consultation"}
+  ],
+  "slot_step_min": 30
+}
