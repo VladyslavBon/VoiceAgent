@@ -393,11 +393,6 @@ embedding, HNSW and GIN indexes), `Appointment` (exclusion constraint),
 `CallbackRequest`, `Call` → `CallTurn` (turns with latency) and `CallEvent`
 (interruptions, tool calls, metrics, provider fallbacks, guardrail actions).
 
-## Roadmap
-
-- Per-tenant API keys with scopes instead of one admin token.
-- Telephony (SIP) instead of browser-only calls.
-
 ## License
 
 [MIT](LICENSE)
