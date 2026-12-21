@@ -181,7 +181,12 @@ class Receptionist(Agent):
         for follow-up lookups.
 
         Done here and not in on_user_turn_completed: that hook only runs in the voice
-        pipeline, while llm_node runs for every reply (voice, text input, and evals)."""
+        pipeline, while llm_node runs for every reply (voice, text input, and evals).
+
+        Calls to tools this agent does not have (left in the history by finished tasks,
+        e.g. GetNameTask's confirm_name) are dropped first: the model imitated them, and
+        Groq rejects a request that calls a tool not in request.tools."""
+        chat_ctx = chat_ctx.copy(tools=tools)
         idx = _pending_user_turn(chat_ctx)
         if idx is not None:
             user_msg = chat_ctx.items[idx]

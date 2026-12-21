@@ -6,7 +6,9 @@ hit is not relevant. It is a property of the model (distances from different mod
 are not comparable), calibrated on data/rag/questions.jsonl.
 """
 
+import asyncio
 import math
+import re
 from typing import Protocol
 
 import httpx
@@ -26,6 +28,21 @@ class Embedder(Protocol):
         ...
 
     async def aclose(self) -> None: ...
+
+
+_RETRY_STATUS = {429, 500, 503}
+
+
+def _retry_delay(r: httpx.Response, attempt: int) -> float:
+    """Google puts the wait in the body (RetryInfo.retryDelay, e.g. "23s"); fall back to
+    Retry-After, then to exponential backoff."""
+    m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', r.text)
+    if m:
+        return float(m.group(1))
+    try:
+        return float(r.headers.get("retry-after", ""))
+    except ValueError:
+        return 2.0**attempt
 
 
 def _unit(v: list[float]) -> list[float]:
@@ -68,21 +85,39 @@ class GeminiEmbedder:
             req["title"] = title
         return req
 
-    async def embed_query(self, query: str) -> list[float]:
-        r = await self._client.post(
-            f"{self._BASE}/{self._model}:embedContent", json=self._req(query, "RETRIEVAL_QUERY")
-        )
+    async def _post(self, url: str, body: dict[str, object], max_wait_s: float) -> httpx.Response:
+        """POST with retries on rate limits and transient errors, while the total wait
+        stays within max_wait_s; past that, the last error is raised."""
+        waited = 0.0
+        for attempt in range(8):
+            r = await self._client.post(url, json=body)
+            if r.status_code not in _RETRY_STATUS:
+                break
+            delay = _retry_delay(r, attempt)
+            if waited + delay > max_wait_s:
+                break
+            await asyncio.sleep(delay)
+            waited += delay
         r.raise_for_status()
+        return r
+
+    async def embed_query(self, query: str) -> list[float]:
+        # In a live call every second counts: wait briefly, then let retrieval fail open.
+        r = await self._post(
+            f"{self._BASE}/{self._model}:embedContent",
+            self._req(query, "RETRIEVAL_QUERY"),
+            max_wait_s=3,
+        )
         return _unit(r.json()["embedding"]["values"])
 
     async def embed_documents(self, docs: list[tuple[str, str]]) -> list[list[float]]:
         out: list[list[float]] = []
         for i in range(0, len(docs), 100):  # batch limit
             reqs = [self._req(x, "RETRIEVAL_DOCUMENT", t) for t, x in docs[i : i + 100]]
-            r = await self._client.post(
-                f"{self._BASE}/{self._model}:batchEmbedContents", json={"requests": reqs}
+            # Ingest is offline: ride out a per-minute quota window.
+            r = await self._post(
+                f"{self._BASE}/{self._model}:batchEmbedContents", {"requests": reqs}, max_wait_s=90
             )
-            r.raise_for_status()
             out += [_unit(e["values"]) for e in r.json()["embeddings"]]
         return out
 
