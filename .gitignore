@@ -17,3 +17,6 @@ data/evals/results/*
 !data/evals/results/finops-compact.json
 !data/evals/results/finops-20b.json
 !data/evals/results/finops-final.json
+
+# Claude review job scratch
+.review/

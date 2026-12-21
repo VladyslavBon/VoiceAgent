@@ -339,12 +339,15 @@ GitHub Actions (`.github/workflows/`):
 |---|---|---|
 | `ci.yml` › lint | every push and PR | ruff, ruff format, mypy (strict) |
 | `ci.yml` › unit | every push and PR | unit tests |
+| `claude-review.yml` | PRs that touch code | Claude reviews the diff against the ADRs and the threat model, leaves inline comments and a summary; skipped without `CLAUDE_CODE_OAUTH_TOKEN` |
+| `audit.yml` | weekly, or on demand | pip-audit over `uv.lock` while nothing is pushed; changes nothing |
 | `ci.yml` › security | every push and PR | gitleaks over the whole git history, pip-audit over `uv.lock`; ruff's bandit rules run in lint |
 | `ci.yml` › integration | pushes and same-repo PRs | Postgres, Redis and LiveKit from `docker-compose.yml`, migrations, demo seed, integration tests against real providers |
 | `ci.yml` › image | every push and PR | builds the Docker image and smoke-tests it; from `main` it is pushed to `ghcr.io/<owner>/voiceagent` |
 | `evals.yml` | on demand, or a PR labelled `run-evals` | the agent eval suite against `data/evals/thresholds.json` (paid LLM calls) |
 
-Dependabot keeps Python packages, actions and the base image current.
+Versions stay pinned in `uv.lock` and are updated by hand; pip-audit flags known
+vulnerabilities in them on every push.
 
 Integration tests and evals need two repository secrets: `GOOGLE_API_KEY` and
 `OPENROUTER_API_KEY`. Forks get no secrets, so those jobs run only for this repository.
@@ -391,12 +394,6 @@ Data model: `Tenant` → `Scenario` (versioned), `KBDocument` → `KBChunk` (tex
 embedding, HNSW and GIN indexes), `Appointment` (exclusion constraint),
 `CallbackRequest`, `Call` → `CallTurn` (turns with latency) and `CallEvent`
 (interruptions, tool calls, metrics, provider fallbacks, guardrail actions).
-
-## Roadmap
-
-- AI-assisted pull request review.
-- Per-tenant API keys with scopes instead of one admin token.
-- Telephony (SIP) instead of browser-only calls.
 
 ## License
 
