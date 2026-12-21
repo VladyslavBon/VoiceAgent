@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.idea/
+dist/
+models/
+
+data/rag/.cache/
+
+# Eval runs: keep only the ones the README cites (same judge, zero judge errors).
+data/evals/results/*
+!data/evals/results/finops-default.json
+!data/evals/results/finops-compact.json
+!data/evals/results/finops-20b.json
+!data/evals/results/finops-final.json

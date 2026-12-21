@@ -1,0 +1,84 @@
+[project]
+name = "voiceagent"
+version = "0.1.0"
+description = "Voice AI agent playground: FastAPI control plane + LiveKit Agents worker"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.168.1",
+    "livekit-agents>=1.9.4",
+    "livekit-api>=2.0.1",
+    "livekit-plugins-deepgram>=1.9.4",
+    "livekit-plugins-google>=1.9.4",
+    "livekit-plugins-groq>=1.9.4",
+    "livekit-plugins-openai>=1.9.4",
+    "livekit-plugins-silero>=1.9.4",
+    "livekit-plugins-turn-detector>=1.9.4",
+    "pgvector>=0.5.1",
+    "piper-tts>=1.9.2",
+    "pydantic-settings>=2.16.4",
+    "redis>=8.2.1",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "structlog>=26.1.0",
+    "tzdata>=2026.6",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "beautifulsoup4>=4.15.0",
+    "fpdf2>=2.9.0",
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
+    "pymupdf4llm>=2.3",
+    "pypdf>=7.4.2",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+    "trafilatura>=2.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/voiceagent"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "SIM", "RUF"]
+# Ukrainian text in prompts/tests is intentional.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+markers = [
+    "integration: needs running Postgres/Redis/LiveKit (docker compose up)",
+    "eval: agent eval suite with quality thresholds (slow; needs services + an LLM)",
+]
+addopts = "-m 'not integration and not eval'"
+filterwarnings = [
+    # livekit-server --dev uses the 6-byte secret "secret"
+    "ignore::jwt.warnings.InsecureKeyLengthWarning",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# livekit-agents base classes (LLM, STT, TTS) are generic over event types we never use.
+module = ["voiceagent.agent.*", "voiceagent.decisions.*", "voiceagent.evals.*"]
+disallow_any_generics = false
