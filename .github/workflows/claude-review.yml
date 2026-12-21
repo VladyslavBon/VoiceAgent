@@ -1,0 +1,94 @@
+name: Claude review
+
+# Claude reviews every pull request that touches code and leaves inline comments plus
+# one summary comment. Needs the CLAUDE_CODE_OAUTH_TOKEN secret (`claude setup-token`,
+# Pro/Max subscription); without it the job skips instead of failing.
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+    paths:
+      - "src/**"
+      - "migrations/**"
+      - "scripts/**"
+      - "tests/**"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "pyproject.toml"
+      - ".github/workflows/**"
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true  # a new push supersedes the review of the previous one
+
+permissions:
+  contents: read
+  pull-requests: write  # inline and summary comments
+
+jobs:
+  review:
+    name: Claude review
+    # Not for drafts, not for forks (no secrets there anyway) and not for Dependabot:
+    # dependency bumps are covered by pip-audit and the test suite.
+    if: >-
+      !github.event.pull_request.draft
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Is the token configured?
+        id: auth
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::CLAUDE_CODE_OAUTH_TOKEN is not set: skipping the review"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.auth.outputs.ok == 'true'
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        if: steps.auth.outputs.ok == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The job's own short-lived token: no GitHub App to install, comments come
+          # from github-actions[bot], and it expires with the job.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. The project is a voice receptionist: FastAPI API,
+            LiveKit Agents worker, Postgres (pgvector) and Redis, LLMs via OpenRouter and
+            Google. Read docs/adr.md and docs/threat-model.md first: they explain the
+            decisions and the accepted risks, so do not re-raise those.
+
+            Report only problems worth a change, most severe first:
+            1. Correctness: wrong behaviour, async mistakes (blocking calls in async
+               code, missing awaits, unclosed sessions), transactions, race conditions,
+               migrations that would fail or lose data on existing rows.
+            2. Security: auth bypass on admin endpoints, secrets or PII (phone numbers,
+               transcripts) reaching logs, traces or responses, injection, anything that
+               weakens a control listed in the threat model.
+            3. LLM behaviour: prompt or tool changes that could make the agent state
+               prices or facts it was not given, or act without the caller's consent.
+            4. Missing tests for new behaviour that is easy to get wrong.
+
+            Do not comment on formatting, import order, naming or typing style: ruff and
+            mypy run in CI. No praise, no summary of what the PR does.
+
+            Put each finding as an inline comment on the line it is about, with the
+            concrete scenario that breaks and a suggested fix. Then post one short
+            summary comment with `gh pr comment`: the number of findings by severity,
+            or "No issues found." if there are none.
+          claude_args: >-
+            --model claude-sonnet-5-6
+            --max-turns 30
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
