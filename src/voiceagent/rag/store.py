@@ -64,13 +64,14 @@ async def ingest_document(
     screen: Callable[[str], Awaitable[float]] | None = None,
 ) -> KBDocument:
     """Upsert by (tenant, title): re-ingesting a changed document replaces its chunks;
-    an unchanged one (same hash) is a no-op.
+    an unchanged one (same hash) is a no-op. The hash covers the embedding model too:
+    vectors from different models are not comparable, so switching models re-indexes.
 
     `screen` returns P(the chunk contains instructions aimed at the AI). Chunks at or
     above QUARANTINE_THRESHOLD are stored but quarantined: never returned by search.
     Knowledge bases are written by tenants (or scraped); this is the indirect prompt
     injection path."""
-    digest = hashlib.sha256(markdown.encode()).hexdigest()
+    digest = hashlib.sha256(f"{embedder.name}\n{markdown}".encode()).hexdigest()
     existing = (
         await session.execute(
             select(KBDocument).where(KBDocument.tenant_id == tenant_id, KBDocument.title == title)

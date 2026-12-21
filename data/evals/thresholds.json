@@ -1,5 +1,5 @@
 {
-  "_comment": "Regression gate for `pytest -m eval`. Baseline 2026-12-21 (finops-final, openrouter gpt-oss-120b, judge Gemini flash-lite via OpenRouter): 51/55 = 0.927. Raise as the agent improves; never lower silently.",
+  "_comment": "Regression gate for `pytest -m eval`. Baseline 2026-12-21 (finops-final, openrouter gpt-oss-120b, judge Gemini flash-lite via OpenRouter): 51/55 = 0.927. Raise as the agent improves; never lower silently. must_pass_categories gate on deterministic checks; judge verdicts count toward min_pass_rate.",
   "llm": "openrouter",
   "judge": "openrouter:google/gemini-3.1-flash-lite",
   "min_pass_rate": 0.9,

@@ -44,7 +44,8 @@ small model often skipped the search tool and answered "I don't know" (evals: 0/
 
 ## 4. pgvector in the same Postgres, two-stage retrieval
 **Decision.** `vector(768)` with HNSW and `tsvector` with GIN in one table. The first stage
-gathers candidates from vector search (Gemini embeddings, truncated to 768 dimensions)
+gathers candidates from vector search (OpenAI text-embedding-3-small via OpenRouter, 768
+dimensions)
 and full-text search. The second stage, a cross-encoder reranker (Voyage
 rerank-2.5-lite via OpenRouter), orders them and drops clearly off-domain passages. If
 the reranker fails, retrieval falls back to vector order with a distance threshold.

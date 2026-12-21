@@ -16,8 +16,8 @@ from pathlib import Path
 from voiceagent.core.config import get_settings
 from voiceagent.db.session import create_engine
 from voiceagent.rag.bench import (
-    GeminiEmbed,
     OpenRouterEmbed,
+    ProductionEmbed,
     Reranker,
     as_row,
     load_questions,
@@ -46,7 +46,7 @@ async def main(experiment: str) -> None:
     s = get_settings()
     engine = create_engine(s)
     qs = load_questions()
-    local = GeminiEmbed(s)  # the production embedder
+    local = ProductionEmbed(s)  # the production embedder
     best_parsers = ("pymupdf4llm", "trafilatura")
     rows: list[dict] = []
     extra: dict = {}

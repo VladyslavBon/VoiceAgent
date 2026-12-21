@@ -21,6 +21,12 @@ def _ctx() -> ChatContext:
     return ctx
 
 
+# Production uses 3 s (agent/providers.py). Tests check the failover logic, not network
+# latency: from a CI runner gpt-oss's first content token (after its reasoning) can take
+# longer than 3 s, so the healthy fallback must not trip the same timeout.
+FIRST_TOKEN_TIMEOUT = 6.0
+
+
 def _fallback() -> llm.LLM:
     return build_llm_list(get_settings(), ["openrouter"])[0]
 
@@ -36,7 +42,9 @@ async def _first_token(adapter: llm.LLM) -> tuple[str, float]:
 
 async def _run(primary: llm.LLM) -> tuple[float, float, list[bool]]:
     fallback = _fallback()
-    adapter = llm.FallbackAdapter([primary, fallback], attempt_timeout=8.0, first_token_timeout=3.0)
+    adapter = llm.FallbackAdapter(
+        [primary, fallback], attempt_timeout=10.0, first_token_timeout=FIRST_TOKEN_TIMEOUT
+    )
     events: list[bool] = []
     adapter.on("llm_availability_changed", lambda ev: events.append(ev.available))
     await _first_token(fallback)  # warm the connection: measure failover, not TLS setup
@@ -49,8 +57,8 @@ async def _run(primary: llm.LLM) -> tuple[float, float, list[bool]]:
 async def test_rejected_key_fails_over_fast() -> None:
     first, second, events = await _run(groq.LLM(model="qwen/qwen3.8-27b", api_key="gsk_invalid"))
     assert events == [False]  # primary marked unavailable once
-    assert first < 3.0  # a 401 fails immediately: no timeout to wait for
-    assert second < 1.5  # next turns skip the dead provider entirely
+    assert first < FIRST_TOKEN_TIMEOUT  # a 401 fails immediately: no timeout to wait for
+    assert second < FIRST_TOKEN_TIMEOUT / 2  # next turns go straight to the fallback
 
 
 async def test_hung_provider_costs_one_timeout_then_is_skipped() -> None:
@@ -59,5 +67,5 @@ async def test_hung_provider_costs_one_timeout_then_is_skipped() -> None:
     first, second, events = await _run(hung)
     print(f"\nhung provider: first turn {first:.2f}s, next turn {second:.2f}s")
     assert events == [False]
-    assert first >= 2.5  # the turn that discovers the outage pays the timeout
-    assert second < 1.5  # after that the adapter goes straight to the fallback
+    assert first >= FIRST_TOKEN_TIMEOUT * 0.9  # the turn that finds the outage pays the timeout
+    assert second < FIRST_TOKEN_TIMEOUT / 2  # after that: straight to the fallback

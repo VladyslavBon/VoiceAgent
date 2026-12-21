@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine
 
 from voiceagent.core.config import Settings
 from voiceagent.rag.chunking import chunk_markdown
-from voiceagent.rag.embeddings import GeminiEmbedder
+from voiceagent.rag.embeddings import build_embedder
 from voiceagent.rag.parsing import PARSERS
 from voiceagent.rag.store import RRF_K, _or_query
 
@@ -176,12 +176,12 @@ class _Cached:
         return time.perf_counter() - t0
 
 
-class GeminiEmbed(_Cached):
-    """What production uses: gemini-embedding-001 called directly, 768 dimensions."""
+class ProductionEmbed(_Cached):
+    """What production uses (rag.embeddings.build_embedder), 768 dimensions."""
 
     def __init__(self, settings: Settings) -> None:
-        super().__init__(f"google/{settings.gemini_embedding_model}@768")
-        self._e = GeminiEmbedder(settings)
+        super().__init__(f"{settings.embedding_model}@768")
+        self._e = build_embedder(settings)
 
     async def _raw(self, texts: list[str], kind: str) -> list[list[float]]:
         if kind == "query":

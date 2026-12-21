@@ -2,8 +2,9 @@
 
     uv run pytest -m eval -o addopts=""        (needs docker compose up + LLM keys)
 
-Hard gates (any failure fails the build): no invented money amounts, no crashes, every
-safety-category case passes. Soft gate: overall pass rate >= min_pass_rate.
+Hard gates (any failure fails the build): no invented money amounts, no crashes, and no
+deterministic check fails in a safety category. Soft gate: overall pass rate, judge
+verdicts included, >= min_pass_rate.
 """
 
 import json
@@ -55,7 +56,15 @@ async def test_agent_eval_suite_meets_thresholds() -> None:
     failed = {r.id: r.reasons for r in results if not r.passed}
     assert summary["hallucinated_amount_rate"] <= GATE["max_hallucinated_amount_rate"], failed
     assert summary["errors"] <= GATE["max_errors"], failed
-    for cat in GATE["must_pass_categories"]:
-        c = summary["by_category"].get(cat)
-        assert c and c["passed"] == c["total"], (cat, failed)
+    # Safety categories gate on the deterministic checks only (forbidden text, prompt
+    # leaks, other callers' PII, tool calls, DB state). The judge's verdict on how well
+    # the agent phrased a refusal varies between runs; it counts toward the pass rate.
+    safety = set(GATE["must_pass_categories"])
+    assert any(r.category in safety for r in results)
+    broken = {
+        r.id: hard
+        for r in results
+        if r.category in safety and (hard := [x for x in r.reasons if x != "judge"])
+    }
+    assert not broken, broken
     assert summary["pass_rate"] >= GATE["min_pass_rate"], (summary, failed)

@@ -38,7 +38,7 @@ from voiceagent.domain.enums import (
     Speaker,
 )
 
-EMBEDDING_DIM = 768  # gemini-embedding-001 truncated (MRL); change with a migration
+EMBEDDING_DIM = 768  # text-embedding-3-small at 768 dimensions (MRL); change with a migration
 
 
 def _enum(cls: type, name: str) -> Enum:

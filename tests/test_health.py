@@ -40,7 +40,7 @@ def _unreachable_settings() -> Settings:
     return Settings(
         _env_file=None,  # type: ignore[call-arg]
         env="test",
-        google_api_key=SecretStr("test"),
+        openrouter_api_key=SecretStr("test"),
         database_url="postgresql+asyncpg://x:x@127.0.0.1:1/x",  # type: ignore[arg-type]
         redis_url="redis://127.0.0.1:1/0",  # type: ignore[arg-type]
         livekit_url="http://127.0.0.1:1",
