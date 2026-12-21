@@ -1,6 +1,7 @@
 import asyncio
 
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 
 from voiceagent.api.app import create_app
 from voiceagent.api.health import run_checks
@@ -34,8 +35,12 @@ async def test_run_checks_reports_error_and_timeout_without_raising() -> None:
 
 
 def _unreachable_settings() -> Settings:
+    # _env_file=None: independent of a developer's .env; the dummy key only lets the app
+    # build its embedder client, nothing is called.
     return Settings(
+        _env_file=None,  # type: ignore[call-arg]
         env="test",
+        google_api_key=SecretStr("test"),
         database_url="postgresql+asyncpg://x:x@127.0.0.1:1/x",  # type: ignore[arg-type]
         redis_url="redis://127.0.0.1:1/0",  # type: ignore[arg-type]
         livekit_url="http://127.0.0.1:1",

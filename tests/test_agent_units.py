@@ -14,7 +14,7 @@ from voiceagent.api.routers.calls import mint_web_token
 from voiceagent.core.config import Settings
 from voiceagent.domain.enums import Speaker
 
-PIPER_MODEL = Path("models/piper/uk_UA-lada-medium.onnx")
+PIPER_MODEL = Path("models/piper/en_US-lessac-medium.onnx")
 
 
 def _settings(**kw: object) -> Settings:
@@ -93,7 +93,7 @@ def test_stt_fallback_chain() -> None:
 
 # --- piper -------------------------------------------------------------------------------
 @pytest.mark.skipif(not PIPER_MODEL.exists(), reason="piper voice not downloaded")
-async def test_piper_synthesizes_ukrainian_audio() -> None:
+async def test_piper_synthesizes_english_audio() -> None:
     from voiceagent.agent.tts_piper import PiperTTS
 
     tts = PiperTTS(PIPER_MODEL)

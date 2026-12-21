@@ -1,4 +1,4 @@
-"""Turn-taking eval: scripted voice scenarios × turn profiles → metrics table.
+"""Turn-taking eval: scripted voice scenarios x turn profiles → metrics table.
 
 Each scenario is a separate real call through LiveKit (synthetic caller voiced by Piper).
 Timing is measured on what the caller actually *hears*: the energy of the agent's voice
@@ -15,7 +15,7 @@ Scenarios and what "good" means:
                                               -> agent waits instead of jumping in
   backchannel  "mhm" while the agent talks   -> agent keeps talking
   barge_in     real correction mid-reply      -> agent stops fast and answers it
-  silence      caller says nothing            -> "still there?" ×2, then hangs up
+  silence      caller says nothing            -> "still there?" x2, then hangs up
 """
 
 import argparse

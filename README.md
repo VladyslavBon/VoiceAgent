@@ -233,6 +233,10 @@ variable at a time, with the same judge:
 Requirements: Python 3.12, [uv](https://docs.astral.sh/uv/), Docker. API keys:
 OpenRouter, Google AI Studio (Gemini) and Deepgram. Groq and Langfuse are optional.
 
+With `make` installed, the whole setup is `make setup`, then `make api` and `make worker`
+in two terminals; `make help` lists every command. The steps below are the same thing
+spelled out.
+
 ```powershell
 copy .env.example .env      # then fill in the keys
 docker compose up -d --wait # Postgres (pgvector), Redis, LiveKit (dev mode)
@@ -313,6 +317,36 @@ uv run pytest -m integration -o addopts=""   # needs docker compose up and migra
 uv run pytest -m eval -o addopts=""          # eval regression gate (paid API calls)
 ```
 
+## CI/CD
+
+GitHub Actions (`.github/workflows/`):
+
+| Workflow | When | What |
+|---|---|---|
+| `ci.yml` › lint | every push and PR | ruff, ruff format, mypy (strict) |
+| `ci.yml` › unit | every push and PR | unit tests |
+| `ci.yml` › integration | pushes and same-repo PRs | Postgres, Redis and LiveKit from `docker-compose.yml`, migrations, demo seed, integration tests against real providers |
+| `ci.yml` › image | every push and PR | builds the Docker image and smoke-tests it; from `main` it is pushed to `ghcr.io/<owner>/voiceagent` |
+| `evals.yml` | on demand, or a PR labelled `run-evals` | the agent eval suite against `data/evals/thresholds.json` (paid LLM calls) |
+
+Dependabot keeps Python packages, actions and the base image current.
+
+Integration tests and evals need two repository secrets: `GOOGLE_API_KEY` and
+`OPENROUTER_API_KEY`. Forks get no secrets, so those jobs run only for this repository.
+
+The image runs either process:
+
+```powershell
+docker run -p 8000:8000 --env-file .env ghcr.io/<owner>/voiceagent
+```
+
+```powershell
+docker run --env-file .env ghcr.io/<owner>/voiceagent python -m voiceagent.agent.worker start
+```
+
+It is runtime only: model files are baked in, while seeding the demo knowledge base
+(`scripts/seed_demo.py`) parses PDFs with dev-only tools and runs from a dev checkout.
+
 ## Project structure
 
 ```
@@ -345,8 +379,7 @@ embedding, HNSW and GIN indexes), `Appointment` (exclusion constraint),
 
 ## Roadmap
 
-- CI/CD: GitHub Actions with lint, type checks, unit and integration tests, the eval
-  gate, a Docker image, and AI-assisted pull request review.
+- AI-assisted pull request review.
 - Security: authentication for the API and admin, encryption of sensitive fields, and
   a written threat model across all layers.
 - Telephony (SIP) instead of browser-only calls.

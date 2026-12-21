@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+.idea
+.env
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+models
+data/rag/.cache
+data/evals
+data/rag/results
+tests
+docs
