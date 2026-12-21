@@ -68,7 +68,7 @@ back into the room.
 | Data | PostgreSQL 17 + pgvector (HNSW), full-text search (`tsvector`, GIN), SQLAlchemy 2 async, Alembic, Redis |
 | LLM | `gpt-oss-120b` via OpenRouter, pinned to Groq / Cerebras; fallbacks: Groq, Gemini 3.1 Flash-Lite |
 | Speech | Deepgram Nova-3 streaming STT (fallback: Groq Whisper), Piper TTS locally on the CPU, LiveKit turn detector, Silero VAD |
-| Retrieval | Gemini `gemini-embedding-001` (truncated to 768-d), Voyage `rerank-2.5-lite` cross-encoder via OpenRouter; pymupdf4llm for PDF, trafilatura for HTML |
+| Retrieval | OpenAI `text-embedding-3-small` (768-d) and Voyage `rerank-2.5-lite` cross-encoder, both via OpenRouter; pymupdf4llm for PDF, trafilatura for HTML |
 | Guardrails | LiveKit `DecisionGuardrail` with Gemini `DecisionModel` (fallback: gpt-oss with JSON probabilities) plus deterministic rules |
 | Observability | OpenTelemetry traces to Langfuse, Prometheus metrics, per-call events in Postgres |
 | Tooling | uv, ruff, mypy (strict), pytest (unit, integration, eval markers), Docker Compose |
@@ -116,8 +116,13 @@ Lessons learned:
 - **No threshold reliably detects "no answer".** The weakest correct passage can
   score lower than the best passage for an unanswerable question. The reranker floor
   only drops clearly off-domain results, and the LLM decides the rest.
-- **Matryoshka embeddings** let the 3072-d Gemini vectors be truncated to 768-d without
-  a schema migration. Truncated vectors have to be normalized again.
+- **Matryoshka embeddings** let a model return fewer dimensions (768 here) without a
+  schema migration when switching models. Truncated vectors have to be normalized again.
+- **Free tiers do not survive CI.** Embeddings first went to Gemini directly (~0.3 s per
+  query), but its free tier allows 1000 requests a day, and every caller turn, eval case
+  and CI run spends them. They moved to OpenRouter: ~0.4 s, a few cents a month. The
+  document hash includes the model name, so switching models re-indexes the knowledge
+  base on the next ingest instead of mixing incomparable vectors.
 - **pgvector vs Qdrant** on 50k vectors: same recall, Qdrant 2–3× faster. pgvector won on
   simplicity at this scale: one database, transactions, tenant joins. Its classic pitfall,
   a filtered HNSW query returning too few rows, is handled by iterative scans in 1.0.

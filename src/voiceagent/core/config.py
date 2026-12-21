@@ -54,11 +54,11 @@ class Settings(BaseSettings):
     openrouter_providers: str = "groq,cerebras"
     llm_max_output_tokens: int = 600  # reasoning + a one-or-two sentence reply
     google_llm_model: str = "gemini-3.1-flash-lite"  # fast, no thinking; fine as fallback
-    # KB retrieval (stage 10, see README): embeddings straight from Google (free tier),
+    # KB retrieval (see README): embeddings through OpenRouter,
     # candidates reranked by a cross-encoder on OpenRouter. Empty RERANK_MODEL = vector
     # search with a distance threshold only. Changing the embedding model needs a KB
-    # re-ingest (scripts/seed_demo.py); its dimension is db.models.EMBEDDING_DIM.
-    gemini_embedding_model: str = "gemini-embedding-001"
+    # re-index, which ingest does by itself; its dimension is db.models.EMBEDDING_DIM.
+    embedding_model: str = "openai/text-embedding-3-small"  # via OpenRouter, 768-d
     # Voyage rerank-2.5-lite (listed as mongodb/ on OpenRouter): 43/43 hit@1 on the
     # benchmark vs 41/43 for Cohere rerank-4-fast. The floor only drops off-domain
     # questions: no threshold separates "no answer" cleanly (best answerable passage can

@@ -8,7 +8,6 @@ are not comparable), calibrated on data/rag/questions.jsonl.
 
 import asyncio
 import math
-import re
 from typing import Protocol
 
 import httpx
@@ -34,11 +33,7 @@ _RETRY_STATUS = {429, 500, 503}
 
 
 def _retry_delay(r: httpx.Response, attempt: int) -> float:
-    """Google puts the wait in the body (RetryInfo.retryDelay, e.g. "23s"); fall back to
-    Retry-After, then to exponential backoff."""
-    m = re.search(r'"retryDelay":\s*"(\d+(?:\.\d+)?)s"', r.text)
-    if m:
-        return float(m.group(1))
+    """Retry-After if the provider sends it, else exponential backoff."""
     try:
         return float(r.headers.get("retry-after", ""))
     except ValueError:
@@ -50,47 +45,41 @@ def _unit(v: list[float]) -> list[float]:
     return [x / n for x in v]
 
 
-class GeminiEmbedder:
-    """gemini-embedding-001 called directly (Google AI Studio key, free tier): ~0.3 s per
-    query with a kept-alive connection; through OpenRouter it was ~1.1 s.
+class OpenRouterEmbedder:
+    """OpenAI text-embedding-3-small through OpenRouter (OpenAI-compatible
+    /embeddings): ~0.7 s per query in the benchmark, $0.02 per million tokens. The
+    model is trained with Matryoshka representation learning and takes `dimensions`,
+    so it returns the 768 dimensions the pgvector column stores.
 
-    The model returns 3072 dimensions but is trained with Matryoshka representation
-    learning: the first 768 are a usable embedding on their own (`outputDimensionality`),
-    so the pgvector column stays vector(768). Truncated vectors are not unit length:
-    normalize them, or cosine distances drift."""
+    Moved here from Gemini direct (faster, ~0.3 s) because its free tier allows 1000
+    requests a day per project, and every caller turn, eval case and CI run spends them.
+    Ranking quality comes from the reranker; the embedder only has to put the answer in
+    the top candidates."""
 
-    # Only the fallback when the reranker is off or fails. At 768-d Gemini separates
-    # "no answer" worse (AUC 0.84 vs 0.98 with the reranker): keeping every answerable
-    # question (worst 0.40) rejects just the most off-topic ones.
-    max_distance = 0.41
-    _BASE = "https://generativelanguage.googleapis.com/v1beta/models"
+    # Only the fallback when the reranker is off or fails. On data/rag/questions.jsonl
+    # every answerable question is in the top 3 by vector alone, its worst relevant
+    # passage at 0.72; unanswerable ones start at 0.50, so like every threshold here it
+    # drops only the most off-topic queries.
+    max_distance = 0.75
+    _URL = "https://openrouter.ai/api/v1/embeddings"
 
     def __init__(self, settings: Settings, client: httpx.AsyncClient | None = None) -> None:
-        if settings.google_api_key is None:
-            raise RuntimeError("GOOGLE_API_KEY is required for knowledge base embeddings")
-        self._model = settings.gemini_embedding_model
-        self.name = f"google/{self._model}"
+        if settings.openrouter_api_key is None:
+            raise RuntimeError("OPENROUTER_API_KEY is required for knowledge base embeddings")
+        self._model = settings.embedding_model
+        self.name = self._model
         self._client = client or httpx.AsyncClient(
-            timeout=30, headers={"x-goog-api-key": settings.google_api_key.get_secret_value()}
+            timeout=30,
+            headers={"Authorization": f"Bearer {settings.openrouter_api_key.get_secret_value()}"},
         )
 
-    def _req(self, text: str, task: str, title: str | None = None) -> dict[str, object]:
-        req: dict[str, object] = {
-            "model": f"models/{self._model}",
-            "content": {"parts": [{"text": text}]},
-            "taskType": task,
-            "outputDimensionality": EMBEDDING_DIM,
-        }
-        if title:
-            req["title"] = title
-        return req
-
-    async def _post(self, url: str, body: dict[str, object], max_wait_s: float) -> httpx.Response:
+    async def _embed(self, texts: list[str], max_wait_s: float) -> list[list[float]]:
         """POST with retries on rate limits and transient errors, while the total wait
         stays within max_wait_s; past that, the last error is raised."""
+        body = {"model": self._model, "input": texts, "dimensions": EMBEDDING_DIM}
         waited = 0.0
         for attempt in range(8):
-            r = await self._client.post(url, json=body)
+            r = await self._client.post(self._URL, json=body)
             if r.status_code not in _RETRY_STATUS:
                 break
             delay = _retry_delay(r, attempt)
@@ -99,26 +88,19 @@ class GeminiEmbedder:
             await asyncio.sleep(delay)
             waited += delay
         r.raise_for_status()
-        return r
+        data = sorted(r.json()["data"], key=lambda d: d["index"])
+        return [_unit(d["embedding"]) for d in data]
 
     async def embed_query(self, query: str) -> list[float]:
         # In a live call every second counts: wait briefly, then let retrieval fail open.
-        r = await self._post(
-            f"{self._BASE}/{self._model}:embedContent",
-            self._req(query, "RETRIEVAL_QUERY"),
-            max_wait_s=3,
-        )
-        return _unit(r.json()["embedding"]["values"])
+        return (await self._embed([query], max_wait_s=3))[0]
 
     async def embed_documents(self, docs: list[tuple[str, str]]) -> list[list[float]]:
         out: list[list[float]] = []
-        for i in range(0, len(docs), 100):  # batch limit
-            reqs = [self._req(x, "RETRIEVAL_DOCUMENT", t) for t, x in docs[i : i + 100]]
-            # Ingest is offline: ride out a per-minute quota window.
-            r = await self._post(
-                f"{self._BASE}/{self._model}:batchEmbedContents", {"requests": reqs}, max_wait_s=90
-            )
-            out += [_unit(e["values"]) for e in r.json()["embeddings"]]
+        for i in range(0, len(docs), 100):
+            # The heading goes into the text: this API has no separate title field.
+            batch = [f"{t}\n\n{x}" if t else x for t, x in docs[i : i + 100]]
+            out += await self._embed(batch, max_wait_s=90)  # ingest is offline
         return out
 
     async def aclose(self) -> None:
@@ -126,4 +108,4 @@ class GeminiEmbedder:
 
 
 def build_embedder(settings: Settings) -> Embedder:
-    return GeminiEmbedder(settings)
+    return OpenRouterEmbedder(settings)
