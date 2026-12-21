@@ -340,6 +340,7 @@ GitHub Actions (`.github/workflows/`):
 | `ci.yml` › lint | every push and PR | ruff, ruff format, mypy (strict) |
 | `ci.yml` › unit | every push and PR | unit tests |
 | `claude-review.yml` | PRs that touch code | Claude reviews the diff against the ADRs and the threat model, leaves inline comments and a summary; skipped without `CLAUDE_CODE_OAUTH_TOKEN` |
+| `audit.yml` | weekly, or on demand | pip-audit over `uv.lock` while nothing is pushed; changes nothing |
 | `ci.yml` › security | every push and PR | gitleaks over the whole git history, pip-audit over `uv.lock`; ruff's bandit rules run in lint |
 | `ci.yml` › integration | pushes and same-repo PRs | Postgres, Redis and LiveKit from `docker-compose.yml`, migrations, demo seed, integration tests against real providers |
 | `ci.yml` › image | every push and PR | builds the Docker image and smoke-tests it; from `main` it is pushed to `ghcr.io/<owner>/voiceagent` |

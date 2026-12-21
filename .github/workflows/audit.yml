@@ -1,0 +1,26 @@
+name: Weekly audit
+
+# Dependencies are pinned and updated by hand, so nothing else runs while the repo is
+# quiet. This catches a vulnerability published after the last push: the run fails
+# and GitHub emails the owner. It changes nothing.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    name: Known vulnerabilities in locked dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - run: |
+          uv export --frozen --no-hashes --no-emit-project --format requirements-txt -q > requirements.txt
+          uvx pip-audit -r requirements.txt --disable-pip --no-deps --progress-spinner off
