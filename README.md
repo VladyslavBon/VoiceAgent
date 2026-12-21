@@ -261,7 +261,8 @@ Without a microphone, `uv run python scripts/synthetic_call.py` makes a syntheti
 latencies.
 
 ### Configuration
-Everything is set in `.env` (see `.env.example`). The main knobs:
+`.env.example` lists only the API keys. Every other setting has a default in
+`src/voiceagent/core/config.py` and can be overridden in `.env`. The main knobs:
 
 | Setting | Default | Meaning |
 |---|---|---|
