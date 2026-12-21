@@ -1,6 +1,6 @@
 import pytest
 
-from voiceagent.rag.bench import Question, _auc, relevant, score
+from voiceagent.rag.bench import TOKENIZER, Question, _auc, relevant, score
 
 
 def test_relevance_by_evidence_survives_formatting() -> None:
@@ -11,8 +11,12 @@ def test_relevance_by_evidence_survives_formatting() -> None:
     assert not relevant("Deep conditioning mask is great", q)  # every string of a group
 
 
-def test_auc_and_scores() -> None:
+def test_auc() -> None:
     assert _auc([0.1, 0.2], [0.5, 0.6]) == 1.0 and _auc([0.5], [0.5]) == 0.5
+
+
+@pytest.mark.skipif(TOKENIZER is None, reason="context token counts need the cached tokenizer")
+def test_scores() -> None:
     qs = [
         Question("a", "lexical", "?", evidence=[["visa"]], poison=["free parking"]),
         Question("u", "unanswerable", "?", evidence=[]),
