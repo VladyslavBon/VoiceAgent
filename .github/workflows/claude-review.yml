@@ -68,6 +68,18 @@ jobs:
           mkdir -p .review && mv "$RUNNER_TEMP/previous-review.jsonl" .review/
           wc -l < .review/previous-review.jsonl
 
+      # The env scrubbing below runs every command in a bubblewrap sandbox. The action
+      # installs these itself only in its untrusted-users mode, so do the same here.
+      - name: Sandbox dependencies for env scrubbing
+        if: steps.auth.outputs.ok == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap socat
+          # Ubuntu 24.04 blocks unprivileged user namespaces, which bubblewrap needs.
+          if [ -f /proc/sys/kernel/apparmor_restrict_unprivileged_userns ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+
       - uses: anthropics/claude-code-action@v1
         if: steps.auth.outputs.ok == 'true'
         env:
