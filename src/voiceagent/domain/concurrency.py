@@ -54,3 +54,18 @@ async def active_calls(redis: Redis, tenant_id: uuid.UUID) -> int:
     key = _key(tenant_id)
     await redis.zremrangebyscore(key, "-inf", time.time())
     return int(await redis.zcard(key))
+
+
+# Fixed-window counter: INCR and the first EXPIRE in one script, so a crash between them
+# cannot leave a counter that never expires (which would lock a client out for good).
+_RATE_LUA = """
+local n = redis.call('INCR', KEYS[1])
+if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+return n
+"""
+
+
+async def within_rate_limit(redis: Redis, key: str, limit: int, window_s: int) -> bool:
+    """Count one request for `key`; False once more than `limit` arrived in the window."""
+    n = await redis.eval(_RATE_LUA, 1, f"ratelimit:{key}", window_s)
+    return int(n) <= limit

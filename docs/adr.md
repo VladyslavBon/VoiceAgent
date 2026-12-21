@@ -128,3 +128,19 @@ model, Gemini: 500).
 base, which makes it a path for indirect prompt injection.
 
 **Cost.** Names cannot be masked with regular expressions, so they stay in transcripts.
+
+## 10. Security: fail closed, encrypt what identifies people, limit what costs money
+**Decision.**
+- One admin bearer token for everything except health, the call page and
+  `POST /web-calls`; with no token configured those endpoints return 503.
+- Phone numbers encrypted at the application level (Fernet, rotatable keys).
+- Per-IP limit on the public call endpoint on top of tenant slots and daily budgets.
+- CSP without inline scripts on the two HTML pages; gitleaks, pip-audit and bandit
+  rules in CI.
+
+**Why.** A forgotten setting must not expose transcripts. A database dump is the most
+likely leak, and phones are the identifying data that is not needed in clear outside
+the app. The public endpoint spends real money per request.
+
+**Cost.** Phones cannot be searched by value. One shared token has no per-tenant scope or
+audit trail. The full analysis and accepted risks are in [threat-model.md](threat-model.md).

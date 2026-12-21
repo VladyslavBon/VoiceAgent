@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from livekit import api as lk
 from pydantic import BaseModel
 from sqlalchemy import func, select
@@ -12,11 +12,12 @@ from sqlalchemy.orm import selectinload
 
 from voiceagent.agent.providers import LLM_PROVIDERS
 from voiceagent.agent.turn_profiles import PROFILES
+from voiceagent.api.security import require_admin
 from voiceagent.core.config import Settings
 from voiceagent.db.models import Call, CallTurn, Tenant
 from voiceagent.db.repo import create_call, get_or_create_tenant
 from voiceagent.domain.budget import daily_budget, spent_today
-from voiceagent.domain.concurrency import acquire_slot
+from voiceagent.domain.concurrency import acquire_slot, within_rate_limit
 from voiceagent.domain.enums import CallDirection, CallEventType, CallStatus, Speaker
 
 router = APIRouter(tags=["calls"])
@@ -112,6 +113,13 @@ async def create_web_call(
         raise HTTPException(422, f"unknown llm chain {llm!r}; providers: {LLM_PROVIDERS}")
     st = request.app.state
     settings: Settings = st.settings
+    # Public and every call spends LLM/STT money: cap calls per client IP. Behind a
+    # proxy, run uvicorn with --proxy-headers so this is the caller, not the proxy.
+    ip = request.client.host if request.client else "unknown"
+    if not await within_rate_limit(
+        st.redis, f"web-calls:{ip}", settings.web_calls_per_ip_per_hour, 3600
+    ):
+        raise HTTPException(429, "too many calls from this address", {"Retry-After": "3600"})
     async with st.session_factory() as s:
         tenant = await get_or_create_tenant(s, settings.demo_tenant_slug, "Demo salon")
         budget = daily_budget(tenant, settings.tenant_daily_budget_usd)
@@ -165,9 +173,9 @@ class CallSummaryOut(BaseModel):
     turns: int
 
 
-@router.get("/calls", response_model=list[CallSummaryOut])
+@router.get("/calls", response_model=list[CallSummaryOut], dependencies=[Depends(require_admin)])
 async def list_calls(
-    request: Request, tenant: str | None = None, limit: int = 50
+    request: Request, tenant: str | None = None, limit: int = Query(50, ge=1, le=200)
 ) -> list[CallSummaryOut]:
     """Most recent calls first (the admin page's list)."""
     turns = (
@@ -204,7 +212,7 @@ async def list_calls(
     return out
 
 
-@router.get("/calls/{call_id}", response_model=CallOut)
+@router.get("/calls/{call_id}", response_model=CallOut, dependencies=[Depends(require_admin)])
 async def get_call(call_id: uuid.UUID, request: Request) -> Call:
     async with request.app.state.session_factory() as s:
         call = (

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from livekit import api as lk
 
 from voiceagent.agent.providers import build_decision_model, build_llm_list
@@ -21,6 +22,23 @@ from voiceagent.rag.rerank import build_reranker
 log = get_logger("voiceagent.app")
 
 STATIC_DIR = Path(__file__).parent / "static"
+
+# For the two HTML pages: scripts only from this origin and the pinned LiveKit client on
+# jsDelivr, no inline scripts (an injected <script> in a transcript would not run even if
+# escaping failed). connect-src stays wide because the LiveKit URL is per deployment.
+CSP = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self' https://cdn.jsdelivr.net",
+        "style-src 'self' 'unsafe-inline'",
+        "connect-src 'self' ws: wss: http: https:",
+        "media-src 'self' blob:",
+        "img-src 'self' data:",
+        "frame-ancestors 'none'",
+        "base-uri 'none'",
+        "form-action 'self'",
+    ]
+)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -68,12 +86,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(decisions.router)
     app.include_router(stats.router)
 
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
     @app.get("/", include_in_schema=False)
     async def index() -> FileResponse:
-        return FileResponse(STATIC_DIR / "index.html")
+        return FileResponse(STATIC_DIR / "index.html", headers={"content-security-policy": CSP})
 
     @app.get("/admin", include_in_schema=False)
     async def admin() -> FileResponse:
-        return FileResponse(STATIC_DIR / "admin.html")
+        return FileResponse(STATIC_DIR / "admin.html", headers={"content-security-policy": CSP})
 
     return app

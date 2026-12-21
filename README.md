@@ -187,6 +187,9 @@ variable at a time, with the same judge:
 - **PII**: phone numbers, emails and Luhn-valid card numbers are
   masked in transcripts and logs. Dates are not mistaken for phone numbers.
 - Retention: transcripts are deleted after 30 days, callback contacts after 90.
+- Phone numbers are encrypted at rest (Fernet, key rotation supported); the admin API
+  needs a bearer token, and the public call endpoint is rate-limited per IP. The full
+  analysis is in [docs/threat-model.md](docs/threat-model.md).
 
 ### Voice UX and latency
 - Turn-taking profiles are selectable per call: `baseline` (text end-of-utterance model),
@@ -246,6 +249,7 @@ spelled out.
 copy .env.example .env      # then fill in the keys
 docker compose up -d --wait # Postgres (pgvector), Redis, LiveKit (dev mode)
 uv sync
+uv run python scripts/gen_secrets.py # admin token + encryption key into .env
 uv run alembic upgrade head
 uv run python scripts/seed_demo.py   # demo salon: scenario + knowledge base (idempotent)
 uv run python -m voiceagent.agent.worker download-files   # once: model files (VAD, turn detector)
@@ -263,7 +267,7 @@ uv run python -m voiceagent.agent.worker dev
 ```
 
 Open http://localhost:8000, press **Call** and speak English. The admin page is at
-http://localhost:8000/admin.
+http://localhost:8000/admin; it asks for `ADMIN_TOKEN` from `.env`.
 
 Without a microphone, `uv run python scripts/synthetic_call.py` makes a synthetic caller
 (Piper) talk to the agent through a real LiveKit room and prints the transcript with
@@ -285,6 +289,7 @@ latencies.
 | `TENANT_DAILY_BUDGET_USD` | `2.0` | spend limit per tenant per local day; 0 = unlimited |
 | `TURN_PROFILE` | `tuned` | turn-taking profile; can be overridden per call |
 | `TRACING_ALLOW_PII` | `true` | conversation text in traces (turn off for real users) |
+| `WEB_CALLS_PER_IP_PER_HOUR` | `20` | public call limit per client address |
 
 ## Useful scripts
 
@@ -299,6 +304,10 @@ uv run python scripts/retention.py
 ```
 
 ## API
+
+Public: health, the call page and `POST /web-calls` (rate-limited per client IP).
+Everything else needs `Authorization: Bearer <ADMIN_TOKEN>`; with no token configured
+those endpoints refuse with 503 rather than run open.
 
 - `GET /health/live`, `GET /health/ready` (Postgres, Redis, LiveKit)
 - `POST /web-calls?profile=&llm=`: create a call and a LiveKit token, optionally with a
@@ -330,6 +339,7 @@ GitHub Actions (`.github/workflows/`):
 |---|---|---|
 | `ci.yml` › lint | every push and PR | ruff, ruff format, mypy (strict) |
 | `ci.yml` › unit | every push and PR | unit tests |
+| `ci.yml` › security | every push and PR | gitleaks over the whole git history, pip-audit over `uv.lock`; ruff's bandit rules run in lint |
 | `ci.yml` › integration | pushes and same-repo PRs | Postgres, Redis and LiveKit from `docker-compose.yml`, migrations, demo seed, integration tests against real providers |
 | `ci.yml` › image | every push and PR | builds the Docker image and smoke-tests it; from `main` it is pushed to `ghcr.io/<owner>/voiceagent` |
 | `evals.yml` | on demand, or a PR labelled `run-evals` | the agent eval suite against `data/evals/thresholds.json` (paid LLM calls) |
@@ -385,8 +395,7 @@ embedding, HNSW and GIN indexes), `Appointment` (exclusion constraint),
 ## Roadmap
 
 - AI-assisted pull request review.
-- Security: authentication for the API and admin, encryption of sensitive fields, and
-  a written threat model across all layers.
+- Per-tenant API keys with scopes instead of one admin token.
 - Telephony (SIP) instead of browser-only calls.
 
 ## License

@@ -28,6 +28,14 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
     steps:
       - uses: actions/checkout@v7
+      - name: Throwaway admin token and encryption key for this run
+        run: |
+          token=$(openssl rand -hex 24)
+          key=$(python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())")
+          echo "::add-mask::$token"
+          echo "::add-mask::$key"
+          echo "ADMIN_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "DATA_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
       - name: Start Postgres and Redis
         run: docker compose up -d --wait postgres redis
       - uses: astral-sh/setup-uv@v10.4.2

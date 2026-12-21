@@ -154,7 +154,7 @@ class _Cached:
         )
 
     def _key(self, kind: str, t: str) -> str:
-        return hashlib.sha1(f"{kind}\x00{t}".encode()).hexdigest()
+        return hashlib.sha1(f"{kind}\x00{t}".encode(), usedforsecurity=False).hexdigest()
 
     async def embed(self, texts: Sequence[str], kind: str) -> list[list[float]]:
         missing = [t for t in dict.fromkeys(texts) if self._key(kind, t) not in self._mem]
@@ -306,7 +306,9 @@ class Reranker:
         self._cache: dict[str, list[float]] = {}
 
     async def scores(self, query: str, docs: list[str]) -> list[float]:
-        key = hashlib.sha1(json.dumps([self.model, query, docs]).encode()).hexdigest()
+        key = hashlib.sha1(
+            json.dumps([self.model, query, docs]).encode(), usedforsecurity=False
+        ).hexdigest()
         if key in self._cache:
             return self._cache[key]
         t0 = time.perf_counter()

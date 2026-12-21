@@ -29,7 +29,9 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID, ExcludeConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy.types import TypeDecorator
 
+from voiceagent.core import crypto
 from voiceagent.domain.enums import (
     AppointmentStatus,
     CallDirection,
@@ -37,6 +39,21 @@ from voiceagent.domain.enums import (
     CallStatus,
     Speaker,
 )
+
+
+class EncryptedText(TypeDecorator[str]):
+    """A str column stored Fernet-encrypted (core/crypto.py). Transparent to the code:
+    assign and read plain strings."""
+
+    impl = Text
+    cache_ok = True
+
+    def process_bind_param(self, value: str | None, dialect: Any) -> str | None:
+        return None if value is None else crypto.encrypt(value)
+
+    def process_result_value(self, value: str | None, dialect: Any) -> str | None:
+        return None if value is None else crypto.decrypt(value)
+
 
 EMBEDDING_DIM = 768  # text-embedding-3-small at 768 dimensions (MRL); change with a migration
 
@@ -154,8 +171,7 @@ class Call(TimestampMixin, Base):
         _enum(CallStatus, "call_status"), default=CallStatus.QUEUED, index=True
     )
     room_name: Mapped[str | None] = mapped_column(String(200), unique=True)
-    # Store hashed/masked in later stages (PII); plain here for the skeleton.
-    phone_number: Mapped[str | None] = mapped_column(String(32))
+    phone_number: Mapped[str | None] = mapped_column(EncryptedText)  # PII, encrypted
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     end_reason: Mapped[str | None] = mapped_column(String(100))
@@ -227,7 +243,7 @@ class Appointment(TimestampMixin, Base):
     starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     customer_name: Mapped[str] = mapped_column(String(200))
-    customer_phone: Mapped[str] = mapped_column(String(32))
+    customer_phone: Mapped[str] = mapped_column(EncryptedText)  # PII, encrypted
     status: Mapped[AppointmentStatus] = mapped_column(
         _enum(AppointmentStatus, "appointment_status"), default=AppointmentStatus.BOOKED
     )
@@ -245,5 +261,5 @@ class CallbackRequest(Base):
     call_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("calls.id", ondelete="SET NULL"))
     reason: Mapped[str] = mapped_column(Text)
     customer_name: Mapped[str | None] = mapped_column(String(200))
-    customer_phone: Mapped[str | None] = mapped_column(String(32))
+    customer_phone: Mapped[str | None] = mapped_column(EncryptedText)  # PII, encrypted
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

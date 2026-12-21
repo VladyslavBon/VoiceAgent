@@ -5,18 +5,21 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from voiceagent.api.security import require_admin
 from voiceagent.db.models import Appointment, CallbackRequest, KBChunk, KBDocument, Tenant
 from voiceagent.db.repo import latest_scenario, upsert_scenario
 from voiceagent.domain.scenario import ScenarioSpec
 from voiceagent.rag.screening import make_screen
 from voiceagent.rag.store import ingest_document, search
 
-router = APIRouter(prefix="/tenants/{slug}", tags=["tenants"])
+router = APIRouter(
+    prefix="/tenants/{slug}", tags=["tenants"], dependencies=[Depends(require_admin)]
+)
 SCENARIO_KEY = "reception"
 
 

@@ -3,14 +3,15 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from voiceagent.api.security import require_admin
 from voiceagent.decisions.call_outcome import DecisionResult
 from voiceagent.decisions.moderation import ModerationResult, moderate
 from voiceagent.decisions.postcall import process_call
 
-router = APIRouter(tags=["decisions"])
+router = APIRouter(tags=["decisions"], dependencies=[Depends(require_admin)])
 
 
 class DecisionOut(DecisionResult):

@@ -10,6 +10,13 @@ from voiceagent.core.logging import get_logger
 
 log = get_logger("voiceagent.http")
 
+# On every response. The HTML pages also get a Content-Security-Policy (api/app.py).
+SECURITY_HEADERS = [
+    (b"x-content-type-options", b"nosniff"),
+    (b"referrer-policy", b"no-referrer"),
+    (b"x-frame-options", b"DENY"),
+]
+
 
 class RequestContextMiddleware:
     def __init__(self, app: ASGIApp) -> None:
@@ -32,7 +39,9 @@ class RequestContextMiddleware:
             nonlocal status_code
             if message["type"] == "http.response.start":
                 status_code = message["status"]
-                message.setdefault("headers", []).append((b"x-request-id", request_id.encode()))
+                hdrs = message.setdefault("headers", [])
+                hdrs.append((b"x-request-id", request_id.encode()))
+                hdrs.extend(SECURITY_HEADERS)
             await send(message)
 
         try:
